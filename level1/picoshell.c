@@ -17,28 +17,40 @@ int picoshell(char **cmds[])
         if ((pid = fork()) < 0)
         {
             if (cmds[i + 1])
-                close(fd[0]), close(fd[1]);
+            {
+                close(fd[0]);
+                close(fd[1]);
+            }
             ret = 1;
             break ;
         }
         if (pid == 0)
         {
             if (in)
-                dup2(in, 0), close(in);
+            {    
+                dup2(in, 0); 
+                close(in);
+            }
             if (cmds[i + 1])
-                dup2(fd[1], 1), close(fd[0]), close(fd[1]);
+            {    
+                dup2(fd[1], 1);
+                close(fd[0]);
+                close(fd[1]);
+            }
             execvp(cmds[i][0], cmds[i]);
             exit(1);
         }
         if (in)
             close(in);
-        in = 0;
         if (cmds[i + 1])
-            close(fd[1]), in = fd[0];
+        {    
+            close(fd[1]);
+            in = fd[0];
+        }
+        else
+            in = 0;
         i++;
     }
-    if (in)
-        close(in);
     while (wait(NULL) > 0)
         ;
     return ret;
